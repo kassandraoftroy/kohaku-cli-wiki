@@ -6,6 +6,8 @@ summary: Practical guide to kohaku-cli
 
 Welcome! This is a practical user guide for **kohaku-cli**
 
+This guide covers **v0.1.12+**.
+
 > **Security advisory (6 December 2026):** The Ethereum Foundation says [BN254 should be treated as insecure](https://blog.ethereum.org/en/2026/12/06/bn254-security-warning). Tornado Cash uses this curve; Railgun and Privacy Pools also depend on it. Read the advisory before using these protocols. It recommends that Tornado Cash users withdraw calmly in the coming weeks to fresh addresses they control.
 
 Find the [github repository here](https://github.com/kassandraoftroy/kohaku-cli)
