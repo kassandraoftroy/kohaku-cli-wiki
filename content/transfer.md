@@ -15,6 +15,12 @@ kohaku transfer --from tornado --to 0xRecipient --amount-formatted 0.4
 kohaku transfer --from tornado --to 0xRecipient --amount-formatted 0.4 --broadcast
 ```
 
+You can also shield from a public sender with `--to tornado`, `--to privacy-pools`, or `--to railgun`. This runs the corresponding [`shield`](./shield.html) flow; protocol-to-protocol transfers are not supported.
+
+```bash
+kohaku transfer --from 0 --to tornado --amount-formatted 0.1
+```
+
 The amount is what the recipient receives; the CLI handles the private withdrawal and fee. `--exclude-new-pools` also works with `--from tornado`. `--amount-max` works with public and private senders; for private transfers it reserves protocol and gas fees. `--sender-priv <key>` and `--stealth` are for public senders only. A Railgun `--to 0zk…` recipient receives a private transfer inside Railgun without unshielding.
 
 ## Simple transfers

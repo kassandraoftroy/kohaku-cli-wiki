@@ -6,6 +6,8 @@ summary: Withdraw from Tornado to a fresh public address
 
 Unshielding brings private Tornado balance back onto a public Ethereum address.
 
+Tornado uses the paymaster route by default. To withdraw one original-pool note through a traditional TORN relayer instead, see [Tornado Relayer Exit](./tornado-relayer-exit.html).
+
 **Always unshield to a fresh address** — never back to the same address you shielded from, and preferably not to any address that already has history you care about linking.
 
 ## Unshield to a fresh address
@@ -36,7 +38,7 @@ Tornado unshields now check the final gas budget before broadcast. If gas estima
 
 ## Network metadata
 
-Unshields are submitted through a paymaster / bundler path (Pimlico). That traffic — and other privacy-protocol HTTP — goes through **Tor by default**. Ethereum RPC stays clearnet (ideally a local node).
+The default unshield route submits through a paymaster / bundler path (Pimlico). The optional Tornado relayer route submits to a TORN relayer. That traffic — and other privacy-protocol HTTP — goes through **Tor by default**. Ordinary reads through your configured Ethereum RPC stay clearnet (ideally a local node).
 
 **If you disable Tor** (`--without-tor` or `KOHAKU_WITHOUT_TOR=1`) you reveal your home IP to Pimlico and link that activity to you.
 

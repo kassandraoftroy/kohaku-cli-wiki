@@ -30,7 +30,7 @@ export RPC_URL=http://localhost:8545
 
 (this is the default so if your node is `localohst:8545` the var doesn't even need to be explicitly set)
 
-Everything else the CLI contacts (Pimlico, Subsquid, PPOI, saga, ASP, …) goes through **Tor by default**. The Ethereum RPC is the deliberate exception: it stays on clearnet. That is fine when the RPC is local. If you use a remote provider instead, assume it can see which addresses you query and may already identify you via an API key — Tor would not help much there anyway. Details: [Network traffic](./network-traffic.html).
+Private-protocol HTTP (Pimlico, TORN relayers, Subsquid, PPOI, saga, ASP, …) goes through **Tor by default**. Ordinary reads through `RPC_URL` stay on clearnet. If you use a remote provider, assume it can see which addresses you query and may identify you via an API key. Name lookups use Tor, and signed plain transactions go to a separate Tor submit endpoint (set `KOHAKU_SUBMIT_RPC_URL` to override its default). Details: [Network traffic](./network-traffic.html).
 
 If you must use a remote RPC provider (Alchemy, Infura, Ankr, etc):
 

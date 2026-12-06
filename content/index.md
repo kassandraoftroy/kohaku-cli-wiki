@@ -6,7 +6,7 @@ summary: Practical guide to kohaku-cli
 
 Welcome! This is a practical user guide for **kohaku-cli**
 
-This guide covers **v0.1.5+**.
+> **Security advisory (6 December 2026):** The Ethereum Foundation says [BN254 should be treated as insecure](https://blog.ethereum.org/en/2026/12/06/bn254-security-warning). Tornado Cash uses this curve; Railgun and Privacy Pools also depend on it. Read the advisory before using these protocols. It recommends that Tornado Cash users withdraw calmly in the coming weeks to fresh addresses they control.
 
 Find the [github repository here](https://github.com/kassandraoftroy/kohaku-cli)
 
@@ -46,8 +46,9 @@ Already have a wallet from before 0.1.0? Read [Upgrading to 0.1.0](./upgrading-t
 - [Import Wallet](./import.html) — import an existing seed phrase
 - [Upgrading to 0.1.0](./upgrading-to-0.1.0.html) — legacy notes, Railgun sync, and the new cache
 - [Import Tornado Notes](./import-tornado-notes.html) — bring legacy Tornado notes into kohaku
+- [Tornado Relayer Exit](./tornado-relayer-exit.html) — withdraw one classic Tornado note through a TORN relayer
 - [Privacy Pools Ragequit](./ragequit.html) — exit an unapproved note to its depositor
 - [Managing Ethereum Names](./managing-names.html) — renew, transfer, text records, website
 - [Fetch Sync Cache](./fetch-sync-cache.html) — prefetch Tornado/Railgun sync history
 - [Network Traffic](./network-traffic.html) — Tor vs clearnet, and how to audit contacts
-- [Full Commands Reference](./commands.html) — full command reference (v0.1.5+)
+- [Full Commands Reference](./commands.html) — full command reference (v0.1.11+)

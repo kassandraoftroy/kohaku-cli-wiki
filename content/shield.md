@@ -6,6 +6,8 @@ summary: Move public ETH and stablecoins into Tornado Cash
 
 Shielding is how you break the on-chain link between “where funds came from” and “where they go later.”
 
+Before depositing, read the [Ethereum Foundation's BN254 security advisory](https://blog.ethereum.org/en/2026/12/06/bn254-security-warning). It says BN254 should be treated as insecure and recommends that Tornado Cash users withdraw calmly in the coming weeks.
+
 Default path in this guide: **receive on a fresh address → shield into Tornado → leave funds private for a while.**
 
 ## Dry run first

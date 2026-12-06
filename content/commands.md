@@ -2,10 +2,10 @@
 title: Full Commands Reference
 order: 24
 section: appendix
-summary: Full command reference for kohaku-cli v0.1.5+
+summary: Full command reference for kohaku-cli v0.1.11+
 ---
 
-For **v0.1.5+**, based on the [kohaku-cli README](https://github.com/kassandraoftroy/kohaku-cli). Flags may still evolve — when in doubt, run `kohaku help` or `kohaku <command> --help`.
+For **v0.1.11+**, based on the [kohaku-cli README](https://github.com/kassandraoftroy/kohaku-cli). Flags may still evolve — when in doubt, run `kohaku help` or `kohaku <command> --help`.
 
 ## Commands Summary
 
@@ -20,10 +20,10 @@ For **v0.1.5+**, based on the [kohaku-cli README](https://github.com/kassandraof
 | `reveal-seed-phrase` | Decrypt and print the wallet BIP-39 mnemonic |
 | `balances` | Public + private balances; recent private checks may be reused (`--refresh` to sync now); stealth announcement scan (`--skip-stealth-scan`) |
 | `activity` | View encrypted local history of CLI transaction submissions |
-| `transfer` | Send from a public account or use `--from tornado\|privacy-pools\|railgun` for a private transfer |
+| `transfer` | Send from a public account, shield with `--to tornado\|privacy-pools\|railgun`, or pay from a private protocol with `--from` |
 | `transact-raw` | Submit raw calldata (multi-call → EIP-7702 UserOp) |
 | `shield` | Deposit from a public account into a privacy protocol |
-| `unshield` | Withdraw private balance (`--next`, `--to s0`, `--tail-calls` on Tornado + Privacy Pools + Railgun) |
+| `unshield` | Withdraw private balance (`--next`, `--to s0`, `--tail-calls` on Tornado + Privacy Pools + Railgun; Tornado `--exit-mode relayer` for one classic note) |
 | `private-transfer` | Pay an exact or maximum amount to a public recipient or privately to a Railgun `0zk` address |
 | `ragequit` | Exit one unapproved Privacy Pools note to its original depositor |
 | `import-tornado-note` | Import legacy Tornado note string(s) |
@@ -57,7 +57,7 @@ Global behavior:
 | **`--non-interactive`** | Available on every command below. Skips prompts and spinners; prints **JSON** where applicable. Requires flags documented per command (`--password-file` or `--password`, `--wallet`, amounts, `--from`, `--to` / `--next`, etc.). Use for CI, agents, and piping output. |
 | **`--password-file <path>`** | Preferred for automation on POSIX. Reads the wallet password from a regular, non-symlink file owned by the current user with mode `0400` or `0600`. Mutually exclusive with `--password`. |
 | **`--password <password>`** | Legacy wallet unlock input. A literal string or existing file path is accepted for compatibility; prefer `--password-file` in scripts. |
-| **`--without-tor`** | Disable Tor for non-RPC HTTP (default: Tor on for private-protocol and Pimlico-backed commands, including `transfer` / `transact-raw` / names). Or set `KOHAKU_WITHOUT_TOR=1`. Ethereum RPC stays clearnet. Review contacts with `view-network-traffic`. |
+| **`--without-tor`** | Disable Tor for non-RPC HTTP (default: Tor on for private-protocol and Pimlico-backed commands, including `transfer` / `transact-raw` / names). Or set `KOHAKU_WITHOUT_TOR=1`. Ordinary reads through `RPC_URL` stay clearnet; name lookups and signed plain transaction submission use Tor. Review contacts with `view-network-traffic`. |
 | **Proving artifacts** | Railgun, Tornado, and Privacy Pools circuits install with the CLI through `kohaku-artifacts`. No separate fetch is needed; `fetch-artifacts` was removed in 0.0.10. |
 | **Public-sync cache** | `fetch-sync-cache` installs a verified mainnet snapshot under `<dataDir>/sync-cache-v2` for Railgun, historical PPOI leaves, Tornado, and Privacy Pools. Complete PPOI leaf pages and confirmed historical indexer responses fetched after that snapshot are reused across wallets from `sync-cache-v2/live` (up to 256 MiB). Heads, recent indexer state, incomplete PPOI pages and PPOI checks remain live. Sepolia keeps its existing sync path. Old `<dataDir>/public-sync-cache` data is not read. `clear-tor-cache --public-sync` removes both directories. |
 
@@ -150,7 +150,7 @@ Publish EIP-5564 stealth viewing/spending keys on the ERC-6538 registry for an H
 | `--rpc-url <url>` | RPC endpoint. |
 | `--broadcast` | Sign and submit on-chain. Omit to simulate / print payloads. |
 | `--owner-priv` | Derive `--index` from the seed when that account is not yet in public accounts. |
-| `--without-tor` | Disable Tor for non-RPC HTTP (Pimlico when using EIP-7702, etc.). RPC stays clearnet. Or set `KOHAKU_WITHOUT_TOR=1`. |
+| `--without-tor` | Disable Tor for non-RPC HTTP (Pimlico when using EIP-7702, etc.). Ordinary chain reads stay clearnet; name lookups and signed plain transaction submission use Tor. Or set `KOHAKU_WITHOUT_TOR=1`. |
 | `--non-interactive` | JSON where applicable; requires `--wallet`, `--password`, and `--name` or `--no-name`. |
 | `--dataDir <path>` | Data root. |
 
@@ -228,7 +228,7 @@ Successful private balance checks can be reused for up to one minute from an enc
 | `--verbose` | Human: per-address public breakdown + private note list for included protocols. JSON: adds `public_account_indexes_by_address` and `private_notes`. |
 | `--refresh` | Bypass recent private balance checks and sync now. |
 | `--tokensList <addrs>` | Extra ERC-20 addresses (comma- or space-separated), merged with chain defaults. |
-| `--without-tor` | Disable Tor for privacy HTTP when syncing private protocols (default: Tor on). Covers Railgun Subsquid/PPOI, Tornado saga, Privacy Pools ASP, Pimlico, etc. RPC stays clearnet. Or set `KOHAKU_WITHOUT_TOR=1`. |
+| `--without-tor` | Disable Tor for privacy HTTP when syncing private protocols (default: Tor on). Covers Railgun Subsquid/PPOI, Tornado saga, Privacy Pools ASP, Pimlico, etc. Ordinary chain reads stay clearnet; name lookups and signed plain transaction submission use Tor. Or set `KOHAKU_WITHOUT_TOR=1`. |
 | `--stealth-start-block <block>` | Floor for the ERC-5564 announcement **scan** (decimal or `0x`-hex); skips older history on first/full scan. Can back-date below the wallet `.stealth-start-block` (often the creation/import tip; as far as the announcer deploy block). When omitted, uses that file if present, otherwise the Kohaku import default (mainnet `25700000`, Sepolia `11455454`). Not a way to skip scanning. |
 | `--skip-stealth-scan` | Skip announcement discovery for this run. **Already-imported** stealth accounts still appear in public balances. |
 | `--non-interactive` | JSON only; requires `--wallet` and `--password`. |
@@ -271,7 +271,7 @@ kohaku activity --wallet testWallet --password-file ./wallet-password --non-inte
 
 ### `transfer`
 
-Transfer ETH or ERC-20 tokens from one wallet public account to any public address. For a public source, the command simulates the transfer and prints its transaction payload unless `--broadcast` is set. Set `--from` to `railgun`, `tornado`, or `privacy-pools` to run the same private transfer as `private-transfer --protocol <protocol>`. A Railgun `--to 0zk…` recipient receives an internal private transfer without unshielding; public recipients receive an exact amount through a fresh account.
+Transfer ETH or ERC-20 tokens from a public account to a public address, or shield into a private protocol with `--to railgun`, `--to tornado`, or `--to privacy-pools`. For a public source, the command simulates the transfer or shield unless `--broadcast` is set. Set `--from` to `railgun`, `tornado`, or `privacy-pools` to run the same private transfer as `private-transfer --protocol <protocol>`. A Railgun `--to 0zk…` recipient receives an internal private transfer without unshielding; public recipients receive an exact amount through a fresh account.
 
 | Option | Description |
 |--------|-------------|
@@ -279,7 +279,7 @@ Transfer ETH or ERC-20 tokens from one wallet public account to any public addre
 | `--password <password>` | Unlock password. |
 | `--from <address-or-index\|protocol>` | Public account address, HD index, stealth selector (`s0`), or private protocol (`railgun`, `tornado`, `privacy-pools`). |
 | `--sender-priv <key>` | Public transfer only: sign for an external sender. The key must match `--from` and is not saved. Interactive broadcasts prompt with hidden input if needed; non-interactive broadcasts require this option. Unsaved HD indexes are derived automatically. |
-| `--to <address>` | Recipient address, Railgun `0zk` address, name, or stealth meta-address. |
+| `--to <address\|protocol>` | Recipient address, Railgun `0zk` address, name, stealth meta-address, or `railgun`, `tornado`, `privacy-pools` to shield from a public sender. |
 | `--stealth` | Public transfer only: resolve a scheme-1 stealth meta-address from `--to` and send via EIP-5564. |
 | `--token <address\|symbol\|eth>` | Token address or symbol (default: `eth`). |
 | `--amount-wei <n>` | Amount in base units. |
@@ -288,16 +288,17 @@ Transfer ETH or ERC-20 tokens from one wallet public account to any public addre
 | `--exclude-new-pools` | With `--from tornado` only, use classic Tornado pools. |
 | `--rpc-url <url>` | RPC endpoint. |
 | `--broadcast` | Sign and submit. Omit to print a public transaction payload or prepared private operation. |
-| `--without-tor` | Disable Tor for non-RPC HTTP (Pimlico UserOps, etc.). RPC stays clearnet. Or set `KOHAKU_WITHOUT_TOR=1`. |
+| `--without-tor` | Disable Tor for non-RPC HTTP (Pimlico UserOps, etc.). Ordinary chain reads stay clearnet; name lookups and signed plain transaction submission use Tor. Or set `KOHAKU_WITHOUT_TOR=1`. |
 | `--non-interactive` | JSON output; requires `--wallet`, `--password`, `--from`, `--to`, and one amount flag. |
 | `--dataDir <path>` | Data root. |
 
-Provide at most one of `--amount-wei`, `--amount-formatted`, or `--amount-max`. In interactive mode, omitted sender, recipient, and amount values are prompted; `max` works with public and private sources. Private protocol sources accept the same options as `private-transfer`; `--sender-priv <key>` and `--stealth` are public-transfer-only.
+Provide at most one of `--amount-wei`, `--amount-formatted`, or `--amount-max`. In interactive mode, omitted sender, recipient, and amount values are prompted; `max` works with public and private sources. Private protocol sources accept the same options as `private-transfer`; `--sender-priv <key>` and `--stealth` apply only to public senders. Public-to-protocol transfers use the shield flow; protocol-to-protocol transfers are unsupported.
 
 **Examples:**
 
 ```bash
 kohaku transfer --wallet testWallet --from 0 --to 0xRecipient --amount-formatted 0.01
+kohaku transfer --wallet testWallet --from 0 --to tornado --amount-formatted 0.1
 kohaku transfer --wallet testWallet --from 0 --to 0xRecipient --token USDC --amount-max --broadcast
 kohaku transfer --wallet testWallet --from tornado --to 0xRecipient --amount-formatted 0.1 --broadcast
 kohaku transfer --wallet testWallet --from railgun --to 0xRecipient --amount-formatted 0.1 --broadcast
@@ -323,7 +324,7 @@ Simulate or submit one or more raw contract calls from a public account.
 | `--sender-priv <key>` | Sign for an external sender. The key must match `--from` and is not saved. Interactive broadcasts prompt with hidden input if needed; non-interactive broadcasts require this option. Unsaved HD indexes are derived automatically. |
 | `--rpc-url <url>` | RPC endpoint. |
 | `--broadcast` | Sign and submit on-chain (single EOA tx, or one batched UserOp for 2+ calls). Omit to simulate and print payloads. |
-| `--without-tor` | Disable Tor for non-RPC HTTP (Pimlico UserOps, etc.). RPC stays clearnet. Or set `KOHAKU_WITHOUT_TOR=1`. |
+| `--without-tor` | Disable Tor for non-RPC HTTP (Pimlico UserOps, etc.). Ordinary chain reads stay clearnet; name lookups and signed plain transaction submission use Tor. Or set `KOHAKU_WITHOUT_TOR=1`. |
 | `--non-interactive` | JSON output; requires `--wallet`, `--password`, and `--from`. |
 | `--dataDir <path>` | Data root. |
 
@@ -360,7 +361,7 @@ Move funds from a **public** account into a private protocol.
 | `--broadcast` | Sign and send on-chain. **Omit** for dry-run (transaction JSON only). |
 | `--skip-sim` | Dry-run only: skip `eth_call` / UserOp simulation and fee estimates. `fees` stay in `--non-interactive` JSON but are zeroed. Cannot be combined with `--broadcast`. Use this for counterfactual senders (no balance) so you can still print payloads for later `--tail-calls`. |
 | `--base-fee-gwei`, `--priority-fee-gwei` | Optional fee overrides (reserved; auto fees used today). |
-| `--without-tor` | Disable Tor for privacy HTTP (Subsquid / PPOI / saga / ASP / etc.). RPC stays clearnet. Or set `KOHAKU_WITHOUT_TOR=1`. |
+| `--without-tor` | Disable Tor for privacy HTTP (Subsquid / PPOI / saga / ASP / etc.). Ordinary chain reads stay clearnet; name lookups and signed plain transaction submission use Tor. Or set `KOHAKU_WITHOUT_TOR=1`. |
 | `--non-interactive` | JSON output; requires `--wallet`, `--password`, `--from`, and an amount flag (`--amount-wei`, `--amount-formatted`, or `--amount-max`). |
 | `--dataDir <path>` | Data root. |
 
@@ -398,11 +399,12 @@ kohaku shield --protocol tornado --wallet testWallet --from 1 --amount-formatted
 
 ### `unshield`
 
-Withdraw **private** balance to a **public** address. Railgun, Tornado Cash, and Privacy Pools all submit an ERC-4337 user operation.
+Withdraw **private** balance to a **public** address. Railgun, Tornado Cash, and Privacy Pools use an ERC-4337 paymaster by default. Tornado also supports an explicit one-note classic relayer exit; see [Tornado Relayer Exit](./tornado-relayer-exit.html).
 
 | Option | Description |
 |--------|-------------|
 | `--protocol <railgun\|privacy-pools\|tornado>` | Required unless `DEFAULT_PRIVACY_PROTOCOL` is set to one of those values. |
+| `--exit-mode <paymaster\|relayer>` | Tornado only; default `paymaster`. `relayer` spends one original-pool note, with no tail calls or `--amount-max`. |
 | `--wallet <name>` | Wallet. |
 | `--password <password>` | Unlock password. |
 | `--to <address>` | Recipient: public address, HD index address, stealth selector (`s0`), or name (`.eth` / `.gwei` / `.wei`). |
@@ -410,18 +412,20 @@ Withdraw **private** balance to a **public** address. Railgun, Tornado Cash, and
 | `--token <address\|symbol\|eth>` | Token (default: `eth`). |
 | `--amount-wei <n>` | Amount in base units. |
 | `--amount-formatted <decimal>` | Human amount. |
-| `--amount-max` | Maximum spendable amount from one derivation scheme (Railgun: after estimated fees; Privacy Pools: one scheme after its own estimated fees; Tornado: one scheme's unspent notes). |
+| `--amount-max` | Paymaster route only: maximum spendable amount from one derivation scheme (Railgun: after estimated fees; Privacy Pools: one scheme after its own estimated fees; Tornado: one scheme's unspent notes). |
 | `--exclude-new-pools` | Tornado only: use classic pools for this withdrawal. |
 | `--tail-calls <target:calldata[:value],...>` | Ordered calls appended after the payout. Optional third field is `msg.value` (hex or decimal wei) — **ETH unshields only**; ERC-20 tails cannot include `msg.value`. Tornado ERC-20 tails work for paymaster-supported tokens (Sepolia: DAI; mainnet: DAI, USDC, USDT, WBTC). Railgun ERC-20 tails work for any shielded token; bundler gas is paid from a separate shielded WETH balance, not from the unshielded asset. Tornado and Privacy Pools tails require `--next`, a **stored** public HD `--to`, or a **stored stealth** `--to` (`sN`). Peeked/custom addresses are not allowed. That account is the EIP-7702 delegator: tail calls run there and leftover funds stay there. Railgun tails require a wallet-controlled recipient (`--next` / HD `--to` / stealth). |
 | `--rpc-url <url>` | RPC endpoint. |
-| `--broadcast` | Submit via the protocol bundler or paymaster. **Omit** to print prepared private operation JSON only. |
+| `--broadcast` | Submit via the selected paymaster or Tornado relayer route. **Omit** to print prepared private operation JSON only. |
 | `--without-tor` | Disable Tor for non-RPC HTTP (default: **Tor on** for all private-protocol network calls). Covers Pimlico (via local reverse proxy), Railgun Subsquid/PPOI, Tornado saga CDN, Privacy Pools ASP, and other `fetch` traffic. Ethereum RPC stays on clearnet. First Tor bootstrap may take several seconds. Or set `KOHAKU_WITHOUT_TOR=1`. |
 | `--non-interactive` | JSON; requires `--wallet`, `--password`, `--to` or `--next`, and an amount flag. |
 | `--dataDir <path>` | Data root. |
 
 **Interactive:** recipient menu (next fresh / custom address / existing public or stealth account) → amount (shows max: the larger single-scheme amount; Railgun and Privacy Pools after estimated fees; Tornado by that scheme's unspent notes) → a warning only when the withdrawal spends legacy notes → prepared op or broadcast confirmation.
 
-**Tornado amounts:** shields can combine denominations, including 0.01 and 0.03 ETH notes; the amount must be an exact multiple of the smallest denomination for that asset (ETH: 0.01 by default, 0.1 with `--exclude-new-pools`; DAI Sepolia: 100; etc.). New shields use signature-derived secrets. Existing BIP-32 notes and imported note strings stay spendable as legacy notes. A withdrawal spends one derivation scheme. The balance line names the legacy portion only when it is non-zero, and a warning is printed only when that withdrawal spends legacy notes. Wallets with no legacy notes do not mention derivation schemes. `--amount-max` is the larger single-scheme amount, not the sum of both. Unshield can combine multiple notes of that one scheme in one paymaster UserOp (including ERC-20: fee taken from the first note via `quoteWeiInToken`, remaining notes withdrawn in the execution phase) **only** when the recipient is `--next`, a stored public HD `--to`, or a stored stealth `--to` (`sN`) — otherwise extra notes would land on a note-derived EIP-7702 account this wallet does not store. `--tail-calls` have the same requirement. A custom / peeked `--to` is allowed only for a **single-note** unshield with **no** `--tail-calls` (the SDK withdraws to a recoverable note-derived EIP-7702 sender, which forwards the proceeds minus the fee to that address). Every Tornado unshield uses an EIP-7702 executor, including a single note. Confirmation shows that executor; unused-gas refunds stay there. ERC-20 tails cannot include `msg.value`.
+**Classic Tornado relayer exit:** `--exit-mode relayer` takes one explicit **gross** original-pool denomination; the recipient receives that amount minus the quoted relayer fee. It supports a legacy, imported, or signature-derived note. Extended pools, multi-note withdrawals, `--amount-max`, `--tail-calls`, `private-transfer`, and `transfer --from tornado` are unsupported on this route. Relayer availability and token support vary. A relayer job ID is not a confirmed withdrawal: the CLI waits for a successful receipt and matching pool event. If confirmation is uncertain, reconcile the job, transaction hash, and note before retrying. See [Tornado Relayer Exit](./tornado-relayer-exit.html).
+
+**Tornado amounts:** shields can combine denominations, including 0.01 and 0.03 ETH notes; the amount must be an exact multiple of the smallest denomination for that asset (ETH: 0.01 by default, 0.1 with `--exclude-new-pools`; DAI Sepolia: 100; etc.). New shields use signature-derived secrets. Existing BIP-32 notes and imported note strings stay spendable as legacy notes. A withdrawal spends one derivation scheme. The balance line names the legacy portion only when it is non-zero, and a warning is printed only when that withdrawal spends legacy notes. Wallets with no legacy notes do not mention derivation schemes. `--amount-max` is the larger single-scheme amount, not the sum of both. Unshield can combine multiple notes of one scheme in one paymaster UserOp (including ERC-20: fee taken from the first note via `quoteWeiInToken`, remaining notes withdrawn in the execution phase). For a custom recipient, a multi-note withdrawal reserves a fresh wallet-owned executor and forwards through it. `--tail-calls` still require `--next`, a stored public HD `--to`, or a stored stealth `--to` (`sN`). A custom / peeked `--to` with one note and no tail calls uses a recoverable note-derived executor and pays that address directly; the confirmation labels the executor temporary. Every Tornado paymaster unshield uses an EIP-7702 executor, including a single note; the classic relayer route uses none. Confirmation shows the executor and refund recipient; for a custom single-note payout the refund goes to the requested address. ERC-20 tails cannot include `msg.value`.
 
 **Railgun amounts:** treasury BPS is added on top of the requested amount so the recipient receives that amount exactly. Bundler / privacy-paymaster gas is always paid from **shielded WETH** (you need a WETH note even when unshielding USDC). `--tail-calls` works for ETH and ERC-20; funds already land at `to` via the privacy paymaster (no leftover-forward baking). ERC-20 tails cannot include `msg.value`.
 
@@ -434,6 +438,7 @@ Withdraw **private** balance to a **public** address. Railgun, Tornado Cash, and
 ```bash
 kohaku unshield --protocol tornado --wallet testWallet --next --amount-max
 kohaku unshield --protocol tornado --wallet testWallet --next --amount-formatted 0.1 --broadcast
+kohaku unshield --protocol tornado --wallet testWallet --next --exit-mode relayer --amount-formatted 0.1 --broadcast
 kohaku unshield --protocol tornado --wallet testWallet --to s0 --amount-formatted 0.1 --broadcast
 kohaku unshield --protocol tornado --wallet testWallet --to s0 --amount-formatted 1 --tail-calls 0x1111111111111111111111111111111111111111:0x1234 --broadcast
 kohaku unshield --protocol tornado --wallet testWallet --next --amount-formatted 1 --tail-calls 0x1111111111111111111111111111111111111111:0x1234,0x2222222222222222222222222222222222222222:0xabcd:0x2386f26fc10000 --broadcast
@@ -577,7 +582,7 @@ Commands below manage top-level ENS (`.eth`), GNS (`.gwei`), and WNS (`.wei`) na
 | `--rpc-url <url>` | RPC endpoint. |
 | `--broadcast` | Sign and submit on-chain. Omit to simulate / print payloads. |
 | `--owner-priv` | Derive `--index` from the seed when that account is not yet in public accounts. |
-| `--without-tor` | Disable Tor for non-RPC HTTP (Pimlico when broadcasting UserOps, etc.). RPC stays clearnet. Or set `KOHAKU_WITHOUT_TOR=1`. |
+| `--without-tor` | Disable Tor for non-RPC HTTP (Pimlico when broadcasting UserOps, etc.). Ordinary chain reads stay clearnet; name lookups and signed plain transaction submission use Tor. Or set `KOHAKU_WITHOUT_TOR=1`. |
 | `--non-interactive` | JSON where applicable; requires `--wallet` and `--password`. |
 | `--dataDir <path>` | Data root. |
 
@@ -744,7 +749,7 @@ The Railgun builder reads GraphQL queries from a clean local `../kohaku-rs` chec
 
 Browse the per-wallet network traffic log (what the CLI contacted, when, and whether the request went over Tor). Useful for reviewing anonymity risk.
 
-Traffic is appended to `<dataDir>/<wallet>/network-traffic.ndjson` while you use the wallet (`balances` / `shield` / `unshield` / `transfer` / …). API keys in URLs are redacted before write. Ethereum RPC is always logged as clearnet.
+Traffic is appended to `<dataDir>/<wallet>/network-traffic.ndjson` while you use the wallet (`balances` / `shield` / `unshield` / `transfer` / …). API keys in URLs are redacted before write. Ordinary chain reads are logged as clearnet; name lookup RPC calls and signed plain transaction submission use Tor.
 
 | Option | Description |
 |--------|-------------|
@@ -824,7 +829,7 @@ Files include `public-accounts.json`, stealth storage, `rg-storage.json`, `ppv1-
 ## Tips
 
 - **Dry run vs broadcast:** `transfer`, `transact-raw`, `shield`, `unshield`, `private-transfer`, `ragequit`, `init-profile`, and the name commands default to *prepare or simulate only*. Always read the printed transaction data before adding `--broadcast`.
-- **Tor (all-but-RPC):** Non-RPC HTTP (Pimlico, Railgun Subsquid/PPOI, Tornado saga, Privacy Pools ASP, …) goes through [tor-js](https://github.com/privacy-ethereum/tor-js) by default on `balances` (when syncing private protocols), `shield`, `unshield`, `private-transfer`, Tornado note import/export, `transfer`, `transact-raw`, and name commands. Ethereum RPC stays clearnet. Use `--without-tor` or `KOHAKU_WITHOUT_TOR=1` to skip. **Saga CDN requests are Tor-or-fail** (no clearnet fallback; large GETs time out after `KOHAKU_TOR_CDN_TIMEOUT_MS`, default 45s). Sync progress shows saga and RPC work where totals are available. Proving circuits come from the `kohaku-artifacts` dependency installed with the CLI and are not fetched at prove time. Prefetch verified mainnet protocol history with `kohaku fetch-sync-cache`. After Tor bootstrap corruption, run `kohaku clear-tor-cache`. On mainnet, verified Railgun, historical PPOI, Tornado, and Privacy Pools data come from `<dataDir>/sync-cache-v2`; live sources handle newer state and PPOI checks. Wipe v2 and old v1 cache files with `kohaku clear-tor-cache --public-sync`. Set `KOHAKU_TOR_DEBUG=1` for per-request Tor logs. Review with `view-network-traffic --wallet <name>`.
+- **Tor and RPC:** Non-RPC HTTP (Pimlico, Railgun Subsquid/PPOI, Tornado saga, Privacy Pools ASP, …) goes through [tor-js](https://github.com/privacy-ethereum/tor-js) by default on `balances` (when syncing private protocols), `shield`, `unshield`, `private-transfer`, Tornado note import/export, `transfer`, `transact-raw`, and name commands. Ordinary reads through `RPC_URL` stay clearnet; name lookups and signed plain transaction submission use Tor. Use `--without-tor` or `KOHAKU_WITHOUT_TOR=1` to skip. **Saga CDN requests are Tor-or-fail** (no clearnet fallback; large GETs time out after `KOHAKU_TOR_CDN_TIMEOUT_MS`, default 45s). Sync progress shows saga and RPC work where totals are available. Proving circuits come from the `kohaku-artifacts` dependency installed with the CLI and are not fetched at prove time. Prefetch verified mainnet protocol history with `kohaku fetch-sync-cache`. After Tor bootstrap corruption, run `kohaku clear-tor-cache`. On mainnet, verified Railgun, historical PPOI, Tornado, and Privacy Pools data come from `<dataDir>/sync-cache-v2`; live sources handle newer state and PPOI checks. Wipe v2 and old v1 cache files with `kohaku clear-tor-cache --public-sync`. Set `KOHAKU_TOR_DEBUG=1` for per-request Tor logs. Review with `view-network-traffic --wallet <name>`.
 - **Fresh addresses:** Use `next-fresh-address` before funding, and `unshield --next` / `private-transfer` when you want withdrawals to land on a new public key that was not your shield source. Use `next-fresh-address --peek` to see the next address without persisting it (e.g. when building `--tail-calls` for a later `unshield --next`). Do not pass a peeked address as Tornado / Privacy Pools `--to` together with `--tail-calls` — peeked addresses are not stored, so the CLI will refuse rather than 7702 a note-derived key.
 - **Profile / stealth:** Prefer `init-profile` (fully interactive with no args) to publish ERC-6538 keys (and optionally a name). Unshield to stored stealth accounts with `--to s0`. Print the meta URI with `see-stealth-meta-address`. New wallets and imports store `.stealth-start-block` at the current chain tip so first `balances` stealth scans skip pre-wallet announcer history. Pass `create-wallet --import --stealth-start-block` (bare) for the Kohaku-schema floor (mainnet `25700000` / Sepolia `11455454`), or an explicit block. Later `balances --stealth-start-block` can still back-date below the file.
 - **Exact pays from private balance:** Prefer `private-transfer` over manually crafting a transfer `--tail-calls`.
